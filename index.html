@@ -366,8 +366,8 @@
 
     .proof-preview-wrap {
       display: none;
-      width: 112px;
-      aspect-ratio: 9 / 16;
+      width: 132px;
+      aspect-ratio: 1 / 1;
       margin: 0 auto 12px auto;
       border-radius: 14px;
       overflow: hidden;
@@ -485,9 +485,9 @@
       white-space: pre-line;
     }
 
-    .review-proof-916 {
-      width: 126px;
-      aspect-ratio: 9 / 16;
+    .review-proof-sq {
+      width: 144px;
+      aspect-ratio: 1 / 1;
       border-radius: 14px;
       overflow: hidden;
       border: 1.5px solid var(--border-pink);
@@ -495,7 +495,7 @@
       background: var(--soft-cream);
     }
 
-    .review-proof-916 img {
+    .review-proof-sq img {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -658,9 +658,9 @@
         <div class="profile-name" id="shopNameText">yayee 𓈒ּ♡ׅ ཾ૮𓈒ᱹ 𓈒 ᱹ𓈒 ͂ა༷༚</div>
       </div>
 
-      <div class="dashed-box" id="bioText">welcome to my credit  ♡</div>
+      <div class="dashed-box" id="bioText">welcome to my credit ♡</div>
 
-      <div class="story-section-title" id="highlightSectionTitle"> ཾׅ૮ ິ𓈒ᱹ  ̮ ̮ ᱹ𓈒ა ༷♡ּ</div>
+      <div class="story-section-title" id="highlightSectionTitle">𓈒 ཾׅ૮ ິ𓈒ᱹ  ̮ ̮ ᱹ𓈒ა ༷♡ּ</div>
       <div class="story-list" id="highlightList"></div>
     </div>
 
@@ -681,7 +681,7 @@
         <textarea id="reviewComment" class="textarea-box" placeholder="comment dailoey nakaa♡"></textarea>
 
         <label class="proof-upload-label">
-          pick a photo
+          pick a photo ♡
           <input type="file" id="reviewProofInput" accept="image/*" style="display:none;" onchange="handleReviewProofSelect(event)">
         </label>
 
@@ -772,8 +772,8 @@
       bannerUrl: "https://files.catbox.moe/qfm6ke.gif",
       profileUrl: "https://file.garden/asG8Gt-rqWIpi3II/IMG_6377.jpeg",
       shopName: "yayee 𓈒ּ♡ׅ ཾ૮𓈒ᱹ 𓈒 ᱹ𓈒 ͂ა༷༚",
-      bioText: "welcome to my credit  ♡",
-      highlightSectionTitle: " ཾׅ૮ ິ𓈒ᱹ  ̮ ̮ ᱹ𓈒ა ༷♡ּ",
+      bioText: "welcome to my credit ♡",
+      highlightSectionTitle: "𓈒 ཾׅ૮ ິ𓈒ᱹ  ̮ ̮ ᱹ𓈒ა ༷♡ּ",
       reviewHeaderTitle: "review yayee ♡",
       detailsTitle: "yayee 𓈒ּ♡ׅ ཾ૮𓈒ᱹ 𓈒 ᱹ𓈒 ͂ა༷༚",
       detailsText: DEFAULT_DETAILS_TEXT,
@@ -1003,29 +1003,22 @@
       }
     }
 
-    function cropImage916Async(file, width, height, quality) {
+    function cropImageSquareAsync(file, size, quality) {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = function(e) {
           const img = new Image();
           img.onload = function() {
             const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
+            canvas.width = size;
+            canvas.height = size;
             const ctx = canvas.getContext("2d");
-            const targetRatio = width / height;
             const srcW = img.naturalWidth || img.width;
             const srcH = img.naturalHeight || img.height;
-            const srcRatio = srcW / srcH;
-            let sx = 0, sy = 0, sw = srcW, sh = srcH;
-            if (srcRatio > targetRatio) {
-              sw = Math.round(srcH * targetRatio);
-              sx = Math.round((srcW - sw) / 2);
-            } else if (srcRatio < targetRatio) {
-              sh = Math.round(srcW / targetRatio);
-              sy = Math.round((srcH - sh) / 2);
-            }
-            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, width, height);
+            const side = Math.min(srcW, srcH);
+            const sx = Math.round((srcW - side) / 2);
+            const sy = Math.round((srcH - side) / 2);
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
             resolve(canvas.toDataURL("image/jpeg", quality));
           };
           img.src = e.target.result;
@@ -1037,7 +1030,7 @@
     async function handleReviewProofSelect(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      reviewProofBase64 = await cropImage916Async(file, 450, 800, 0.72);
+      reviewProofBase64 = await cropImageSquareAsync(file, 1080, 0.75);
       document.getElementById("reviewProofPreviewImg").src = reviewProofBase64;
       document.getElementById("reviewProofPreviewWrap").style.display = "block";
       event.target.value = "";
@@ -1063,7 +1056,7 @@
             const r = doc.data();
             const st = "★".repeat(r.stars || 5) + "☆".repeat(5 - (r.stars || 5));
             const proofHtml = r.proofImage
-              ? `<div class="review-proof-916"><img src="${escapeHtml(r.proofImage)}" alt=""></div>`
+              ? `<div class="review-proof-sq"><img src="${escapeHtml(r.proofImage)}" alt=""></div>`
               : "";
             html += `
               <div class="review-item">
