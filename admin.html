@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - yayee</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --primary: #f3c9d5;
+      --primary-hover: #3e2624;
+      --bg: #f7f0e6;
+      --card-bg: #ffffff;
+      --border: #f3c9d5;
+      --text: #3e2624;
+      --text-muted: #7a5c58;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Itim', 'Kanit', sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+      background-image:
+        radial-gradient(rgba(243, 201, 213, 0.55) 1.2px, transparent 1.2px),
+        radial-gradient(rgba(62, 38, 36, 0.08) 1px, #f7f0e6 1px);
+      background-size: 38px 38px;
+      background-position: 0 0, 19px 19px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background: var(--card-bg);
+      border: 2px solid var(--border);
+      border-radius: 28px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(62, 38, 36, 0.12);
+      align-self: flex-start;
+    }
+
+    .header-title {
+      text-align: center;
+      color: var(--primary-hover);
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .section-box {
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 16px;
+      background: #fffdfb;
+    }
+
+    .section-label-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--primary-hover);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 500;
+    }
+
+    .input-pill {
+      width: 100%;
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 9px 14px;
+      font-size: 14px;
+      outline: none;
+      background: #f7f0e6;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .input-pill:focus {
+      border-color: var(--primary-hover);
+      background: #ffffff;
+    }
+
+    textarea.input-pill {
+      min-height: 92px;
+      border-radius: 16px;
+      resize: vertical;
+    }
+
+    .file-select-box {
+      display: block;
+      border: 1.5px dashed var(--primary-hover);
+      border-radius: 14px;
+      padding: 8px 12px;
+      text-align: center;
+      background: #f7f0e6;
+      font-size: 13px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .file-select-box input {
+      display: none;
+    }
+
+    .preview-box {
+      width: 100%;
+      max-height: 130px;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-top: 8px;
+      display: none;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    .preview-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .preview-avatar {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      margin: 8px auto 0 auto;
+    }
+
+    .hl-box {
+      border: 1.5px dashed var(--primary-hover);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #f7f0e6;
+    }
+
+    .hl-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .hl-cover-img {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    .stories-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .story-slot {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 12px;
+      border: 1px dashed var(--primary-hover);
+      background: #ffffff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .story-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .del-story-btn {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background: #3e2624;
+      color: #ffffff;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: var(--primary);
+      color: var(--primary-hover);
+      border: 1.5px solid rgba(62, 38, 36, 0.25);
+      border-radius: 22px;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(243, 201, 213, 0.5);
+      margin-top: 8px;
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-small {
+      background: var(--primary);
+      color: var(--primary-hover);
+      border: 1px solid rgba(62, 38, 36, 0.22);
+      border-radius: 14px;
+      padding: 4px 10px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-del {
+      background: #f7f0e6;
+      color: var(--primary-hover);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px 9px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+
+    .btn-logout {
+      background: #e6dcd2;
+      color: #3e2624;
+      box-shadow: none;
+    }
+
+    .badge-status {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 10px;
+    }
+
+    .list-row-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+
+    .admin-proof-916 {
+      width: 90px;
+      aspect-ratio: 9 / 16;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-top: 6px;
+      background: #f7f0e6;
+    }
+
+    .admin-proof-916 img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="loginCard">
+    <div class="header-title">Admin - yayee</div>
+
+    <div class="form-group">
+      <label class="field-label">Email</label>
+      <input type="email" id="adminEmail" class="input-pill" placeholder="email" required>
+    </div>
+
+    <div class="form-group">
+      <label class="field-label">Password</label>
+      <input type="password" id="adminPassword" class="input-pill" placeholder="password" required>
+    </div>
+
+    <button type="button" class="btn-submit" onclick="login()">เข้าสู่ระบบ</button>
+  </div>
+
+  <div class="container" id="dashboardCard" style="display: none;">
+    <div class="header-title">yayee 𓈒ּ♡ׅ ཾ૮𓈒ᱹ 𓈒 ᱹ𓈒 ͂ა༷༚</div>
+
+    <div class="section-box">
+      <div class="section-label-title"><span>โปรไฟล์ & ไบโอ</span></div>
+
+      <div class="form-group">
+        <label class="field-label">แบนเนอร์</label>
+        <input type="text" id="bannerUrl" class="input-pill" oninput="updatePreview('banner', this.value)">
+        <label class="file-select-box">
+          เลือกรูป/GIF จากเครื่อง
+          <input type="file" accept="image/*" onchange="handleFileSelect(event, 'banner')">
+        </label>
+        <div class="preview-box" id="bannerPreviewBox"><img id="bannerPreviewImg" alt=""></div>
+      </div>
+
+      <div class="form-group">
+        <label class="field-label">โปรไฟล์</label>
+        <input type="text" id="profileUrl" class="input-pill" oninput="updatePreview('profile', this.value)">
+        <label class="file-select-box">
+          เลือกรูปจากเครื่อง
+          <input type="file" accept="image/*" onchange="handleFileSelect(event, 'profile')">
+        </label>
+        <div class="preview-box preview-avatar" id="profilePreviewBox"><img id="profilePreviewImg" alt=""></div>
+      </div>
+
+      <div class="form-group">
+        <label class="field-label">ชื่อร้าน</label>
+        <input type="text" id="shopName" class="input-pill">
+      </div>
+
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="field-label">ไบโอ</label>
+        <textarea id="bioText" class="input-pill"></textarea>
+      </div>
+    </div>
+
+    <div class="section-box">
+      <div class="section-label-title"><span>3 ไฮไลท์</span></div>
+      <div class="form-group">
+        <label class="field-label">หัวข้อชื่อไฮไลท์</label>
+        <input type="text" id="highlightSectionTitle" class="input-pill">
+      </div>
+      <div id="highlightsAdminList"></div>
+    </div>
+
+    <div class="section-box">
+      <div class="section-label-title"><span>หน้ารีวิว</span></div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="field-label">หัวข้อหน้ารีวิว</label>
+        <input type="text" id="reviewHeaderTitle" class="input-pill">
+      </div>
+    </div>
+
+    <div class="section-box">
+      <div class="section-label-title">
+        <span>หน้าคอนแทค</span>
+        <button type="button" class="btn-small" onclick="addContactItem()">+ เพิ่มคอนแทค</button>
+      </div>
+      <div id="contactsAdminList"></div>
+    </div>
+
+    <div class="section-box">
+      <div class="section-label-title"><span>หน้าดีเทล</span></div>
+      <div class="form-group">
+        <label class="field-label">หัวข้อดีเทล</label>
+        <input type="text" id="detailsTitle" class="input-pill">
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="field-label">รายละเอียดดีเทล</label>
+        <textarea id="detailsText" class="input-pill"></textarea>
+      </div>
+    </div>
+
+    <div class="section-box">
+      <div class="section-label-title"><span>เพลง</span></div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label class="field-label">ลิงก์เพลง (.mp3)</label>
+        <input type="text" id="musicUrl" class="input-pill">
+      </div>
+    </div>
+
+    <button type="button" class="btn-submit" id="saveBtn" onclick="saveSettings()">บันทึก</button>
+    <button type="button" class="btn-submit btn-logout" onclick="logout()">ออกจากระบบ</button>
+    <div class="badge-status" id="statusMessage"></div>
+
+    <div class="section-box" style="margin-top:16px; margin-bottom:0;">
+      <div class="section-label-title">
+        <span>รายการรีวิว</span>
+        <button type="button" class="btn-small" onclick="toggleAdminAddReview()">+ เพิ่มรีวิว</button>
+      </div>
+
+      <div id="adminAddReviewBox" style="display:none; margin-bottom:12px; padding:10px; border:1px dashed var(--primary-hover); border-radius:14px; background:#f7f0e6;">
+        <input type="text" id="adminRevName" class="input-pill" placeholder="ชื่อผู้รีวิว">
+        <input type="number" id="adminRevStars" class="input-pill" min="1" max="5" value="5" placeholder="คะแนน 1-5">
+        <textarea id="adminRevComment" class="input-pill" placeholder="ข้อความรีวิว"></textarea>
+        <label class="file-select-box" style="margin-bottom:8px;">
+          เลือกรูปการซื้อขาย (9:16)
+          <input type="file" accept="image/*" onchange="handleAdminRevProof(event)">
+        </label>
+        <div class="preview-box" id="adminRevProofPreview" style="max-height:140px; margin-bottom:8px;">
+          <img id="adminRevProofImg" style="aspect-ratio:9/16; object-fit:cover; max-width:80px; margin:0 auto;" alt="">
+        </div>
+        <button type="button" class="btn-submit" style="margin-top:0; padding:8px; font-size:14px;" onclick="createAdminReview()">บันทึกรีวิว</button>
+      </div>
+
+      <div id="reviewsAdminList"></div>
+    </div>
+  </div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCkcPDpXEX4Hopb8d7qJu1UypTKXEC0rqw",
+      authDomain: "butterbear-d2afd.firebaseapp.com",
+      projectId: "butterbear-d2afd",
+      storageBucket: "butterbear-d2afd.firebasestorage.app",
+      messagingSenderId: "721696079994",
+      appId: "1:721696079994:web:e1cf38eb821aae3561bbc3",
+      measurementId: "G-GBTV8DVBR3"
+    };
+
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const _a = "cGxlbmdleWlvQGdtYWlsLmNvbQ==";
+    const _b = "eWF5ZWUyd2Vl";
+    function _d(v) { return atob(v); }
+
+    const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%80%E0%B8%AB%E0%B8%87%E0%B8%B2...%E0%B9%80%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B9%83%E0%B8%88.mp3";
+    const DEFAULT_COVER = "https://file.garden/asG8Gt-rqWIpi3II/IMG_6377.jpeg";
+
+    const DEFAULT_HIGHLIGHTS = [
+      { title: "review ♡", cover: DEFAULT_COVER },
+      { title: "review ♡ 2", cover: DEFAULT_COVER },
+      { title: "review ♡ 3", cover: DEFAULT_COVER }
+    ];
+
+    const DEFAULT_CONTACTS = [
+      { title: "line oa ♡", subtitle: "https://lin.ee/VsMFyCf", url: "https://lin.ee/VsMFyCf" },
+      { title: "example ♡", subtitle: "https://linkbio.co/yayeesr", url: "https://linkbio.co/yayeesr" }
+    ];
+
+    const DEFAULT_DETAILS_TEXT = [
+      "ฝากลูกค้าพลัสวันให้กับร้านเค้าเย้อ ๆ นะคะ 𓈒",
+      "ขอบคุณสำหรับรีวิวน่ารัก ๆ จากลูกค้าทุกคนเลยนะคะ ♡",
+      "",
+      "thank you for supporting my shop ༚५ ཾ𓈒ᱹ  ͚ ᱹ𓈒 ༷͂𐩄 ཾׅ♡"
+    ].join("\n");
+
+    const DEFAULTS = {
+      bannerUrl: "https://files.catbox.moe/qfm6ke.gif",
+      profileUrl: "https://file.garden/asG8Gt-rqWIpi3II/IMG_6377.jpeg",
+      shopName: "yayee 𓈒ּ♡ׅ ཾ૮𓈒ᱹ 𓈒 ᱹ𓈒 ͂ა༷༚",
+      bioText: "𓈒 ཾׅ૮ ິ𓈒ᱹ  ̮ ̮ ᱹ𓈒ა ༷♡ּ",
+      highlightSectionTitle: "rvnami ♡",
+      reviewHeaderTitle: "review yayee ♡",
+      detailsTitle: "yayee 𓈒ּ♡ׅ ཾ૮𓈒ᱹ 𓈒 ᱹ𓈒 ͂ა༷༚",
+      detailsText: DEFAULT_DETAILS_TEXT,
+      musicUrl: DEFAULT_MUSIC,
+      highlights: DEFAULT_HIGHLIGHTS,
+      contacts: DEFAULT_CONTACTS
+    };
+
+    let bannerBase64 = "";
+    let profileBase64 = "";
+    let currentHighlights = DEFAULT_HIGHLIGHTS.map(h => ({ ...h }));
+    let storyRecords = [[], [], []];
+    let currentContacts = [];
+    let adminRevProofBase64 = "";
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function login() {
+      const email = document.getElementById("adminEmail").value.trim();
+      const pass = document.getElementById("adminPassword").value.trim();
+      if (email === _d(_a) && pass === _d(_b)) {
+        document.getElementById("loginCard").style.display = "none";
+        document.getElementById("dashboardCard").style.display = "block";
+        loadCurrentData();
+      } else {
+        alert("ข้อมูลเข้าสู่ระบบไม่ถูกต้อง");
+      }
+    }
+
+    function logout() {
+      document.getElementById("dashboardCard").style.display = "none";
+      document.getElementById("loginCard").style.display = "block";
+    }
+
+    function updatePreview(type, url) {
+      if (type === "banner") {
+        const box = document.getElementById("bannerPreviewBox");
+        const img = document.getElementById("bannerPreviewImg");
+        if (url) {
+          img.src = url;
+          box.style.display = "block";
+        } else {
+          box.style.display = "none";
+        }
+      } else {
+        const box = document.getElementById("profilePreviewBox");
+        const img = document.getElementById("profilePreviewImg");
+        if (url) {
+          img.src = url;
+          box.style.display = "block";
+        } else {
+          box.style.display = "none";
+        }
+      }
+    }
+
+    function compressImageAsync(file, maxSide, quality) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement("canvas");
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (Math.max(w, h) > maxSide) {
+              if (w >= h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function cropImage916Async(file, width, height, quality) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            const targetRatio = width / height;
+            const srcW = img.naturalWidth || img.width;
+            const srcH = img.naturalHeight || img.height;
+            const srcRatio = srcW / srcH;
+            let sx = 0, sy = 0, sw = srcW, sh = srcH;
+            if (srcRatio > targetRatio) {
+              sw = Math.round(srcH * targetRatio);
+              sx = Math.round((srcW - sw) / 2);
+            } else if (srcRatio < targetRatio) {
+              sh = Math.round(srcW / targetRatio);
+              sy = Math.round((srcH - sh) / 2);
+            }
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleFileSelect(event, type) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const isGif = file.type === "image/gif";
+      let result = "";
+      if (isGif) {
+        result = await new Promise((resolve) => {
+          const r = new FileReader();
+          r.onload = ev => resolve(ev.target.result);
+          r.readAsDataURL(file);
+        });
+      } else {
+        result = await compressImageAsync(file, type === "banner" ? 640 : 380, 0.72);
+      }
+
+      if (type === "banner") {
+        bannerBase64 = result;
+        document.getElementById("bannerUrl").value = "";
+        updatePreview("banner", result);
+      } else {
+        profileBase64 = result;
+        document.getElementById("profileUrl").value = "";
+        updatePreview("profile", result);
+      }
+      event.target.value = "";
+    }
+
+    async function loadCurrentData() {
+      let data = { ...DEFAULTS };
+      storyRecords = [[], [], []];
+
+      try {
+        const doc = await db.collection("yayee_site_v1").doc("main").get();
+        if (doc.exists) {
+          data = { ...data, ...doc.data() };
+        }
+      } catch (e) {
+        console.error(e);
+      }
+
+      bannerBase64 = "";
+      profileBase64 = "";
+
+      document.getElementById("bannerUrl").value = data.bannerUrl && !data.bannerUrl.startsWith("data:") ? data.bannerUrl : "";
+      updatePreview("banner", data.bannerUrl || DEFAULTS.bannerUrl);
+
+      document.getElementById("profileUrl").value = data.profileUrl && !data.profileUrl.startsWith("data:") ? data.profileUrl : "";
+      updatePreview("profile", data.profileUrl || DEFAULTS.profileUrl);
+
+      document.getElementById("shopName").value = data.shopName || DEFAULTS.shopName;
+      document.getElementById("bioText").value = data.bioText || DEFAULTS.bioText;
+      document.getElementById("highlightSectionTitle").value = data.highlightSectionTitle || DEFAULTS.highlightSectionTitle;
+      document.getElementById("reviewHeaderTitle").value = data.reviewHeaderTitle || DEFAULTS.reviewHeaderTitle;
+      document.getElementById("detailsTitle").value = data.detailsTitle || DEFAULTS.detailsTitle;
+      document.getElementById("detailsText").value = data.detailsText !== undefined ? data.detailsText : DEFAULT_DETAILS_TEXT;
+      document.getElementById("musicUrl").value = data.musicUrl || DEFAULT_MUSIC;
+
+      currentHighlights = DEFAULT_HIGHLIGHTS.map((def, idx) => {
+        const item = (Array.isArray(data.highlights) && data.highlights[idx]) ? data.highlights[idx] : {};
+        return {
+          title: item.title || def.title,
+          cover: item.cover || DEFAULT_COVER
+        };
+      });
+
+      try {
+        const sSnap = await db.collection("yayee_stories_v1").get();
+        const grouped = [[], [], []];
+        sSnap.forEach(d => {
+          const rec = d.data();
+          const hIdx = Number(rec.hlIndex);
+          if (hIdx >= 0 && hIdx < 3 && rec.image) {
+            grouped[hIdx].push({
+              id: d.id,
+              image: rec.image,
+              order: Number(rec.order || 0),
+              isNew: false,
+              deleted: false
+            });
+          }
+        });
+        for (let i = 0; i < 3; i++) {
+          grouped[i].sort((a, b) => a.order - b.order);
+          storyRecords[i] = grouped[i];
+        }
+      } catch (e) {
+        console.error(e);
+      }
+
+      currentContacts = Array.isArray(data.contacts) ? data.contacts.map(c => ({ ...c })) : DEFAULT_CONTACTS.map(c => ({ ...c }));
+
+      renderHighlightsAdmin();
+      renderContactsAdmin();
+      listenReviewsAdmin();
+    }
+
+    function renderHighlightsAdmin() {
+      const box = document.getElementById("highlightsAdminList");
+      box.innerHTML = currentHighlights.slice(0, 3).map((hl, hIdx) => {
+        const activeList = (storyRecords[hIdx] || []).filter(s => !s.deleted);
+        const slots = activeList.map((st, sIdx) => `
+          <div class="story-slot">
+            <img src="${escapeHtml(st.image)}" alt="">
+            <button type="button" class="del-story-btn" onclick="deleteStoryItem(${hIdx}, ${sIdx})">x</button>
+          </div>
+        `).join("");
+
+        const addSlot = `
+          <div class="story-slot">
+            <label style="cursor:pointer; width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:20px; color:#3e2624;">
+              +
+              <input type="file" accept="image/*" multiple style="display:none;" onchange="addStoryFiles(this, ${hIdx})">
+            </label>
+          </div>
+        `;
+
+        return `
+          <div class="hl-box">
+            <div class="hl-top">
+              <img src="${escapeHtml(hl.cover || DEFAULT_COVER)}" class="hl-cover-img" id="hlCoverImg_${hIdx}" alt="">
+              <div style="flex:1;">
+                <input type="text" class="input-pill" style="margin-bottom:6px;" value="${escapeHtml(hl.title)}" oninput="currentHighlights[${hIdx}].title = this.value">
+                <label class="file-select-box" style="padding:5px 10px; font-size:12px;">
+                  เลือกรูปปกจากเครื่อง
+                  <input type="file" accept="image/*" style="display:none;" onchange="changeHlCover(this, ${hIdx})">
+                </label>
+              </div>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted);">รูปในไฮไลท์ (${activeList.length})</div>
+            <div class="stories-grid">
+              ${slots}
+              ${addSlot}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function changeHlCover(input, hIdx) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const b64 = await compressImageAsync(file, 320, 0.7);
+      currentHighlights[hIdx].cover = b64;
+      document.getElementById(`hlCoverImg_${hIdx}`).src = b64;
+      input.value = "";
+    }
+
+    async function addStoryFiles(input, hIdx) {
+      const files = input.files;
+      if (!files || files.length === 0) return;
+      if (!Array.isArray(storyRecords[hIdx])) storyRecords[hIdx] = [];
+      const startOrder = storyRecords[hIdx].length;
+      for (let i = 0; i < files.length; i++) {
+        const b64 = await compressImageAsync(files[i], 560, 0.7);
+        storyRecords[hIdx].push({
+          id: null,
+          image: b64,
+          order: startOrder + i,
+          isNew: true,
+          deleted: false
+        });
+      }
+      renderHighlightsAdmin();
+      input.value = "";
+    }
+
+    function deleteStoryItem(hIdx, displayIdx) {
+      const activeList = storyRecords[hIdx].filter(s => !s.deleted);
+      if (activeList[displayIdx]) activeList[displayIdx].deleted = true;
+      renderHighlightsAdmin();
+    }
+
+    function renderContactsAdmin() {
+      const box = document.getElementById("contactsAdminList");
+      if (!currentContacts.length) {
+        box.innerHTML = "";
+        return;
+      }
+      box.innerHTML = currentContacts.map((c, idx) => `
+        <div class="list-row-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:12.5px; color:#3e2624;">คอนแทค ${idx + 1}</span>
+            <button type="button" class="btn-del" onclick="removeContactItem(${idx})">ลบ</button>
+          </div>
+          <input type="text" class="input-pill" placeholder="ชื่อช่องทาง" value="${escapeHtml(c.title || "")}" oninput="currentContacts[${idx}].title = this.value">
+          <input type="text" class="input-pill" placeholder="รายละเอียดย่อย" value="${escapeHtml(c.subtitle || "")}" oninput="currentContacts[${idx}].subtitle = this.value">
+          <input type="url" class="input-pill" style="margin-bottom:0;" placeholder="https://..." value="${escapeHtml(c.url || "")}" oninput="currentContacts[${idx}].url = this.value">
+        </div>
+      `).join("");
+    }
+
+    function addContactItem() {
+      currentContacts.push({ title: "", subtitle: "", url: "" });
+      renderContactsAdmin();
+    }
+
+    function removeContactItem(idx) {
+      currentContacts.splice(idx, 1);
+      renderContactsAdmin();
+    }
+
+    async function saveSettings() {
+      const btn = document.getElementById("saveBtn");
+      const status = document.getElementById("statusMessage");
+      btn.disabled = true;
+      status.textContent = "กำลังบันทึก...";
+
+      const bannerInputVal = document.getElementById("bannerUrl").value.trim();
+      const profileInputVal = document.getElementById("profileUrl").value.trim();
+
+      const payload = {
+        bannerUrl: bannerBase64 || bannerInputVal || DEFAULTS.bannerUrl,
+        profileUrl: profileBase64 || profileInputVal || DEFAULTS.profileUrl,
+        shopName: document.getElementById("shopName").value.trim() || DEFAULTS.shopName,
+        bioText: document.getElementById("bioText").value,
+        highlightSectionTitle: document.getElementById("highlightSectionTitle").value.trim() || DEFAULTS.highlightSectionTitle,
+        reviewHeaderTitle: document.getElementById("reviewHeaderTitle").value.trim() || DEFAULTS.reviewHeaderTitle,
+        detailsTitle: document.getElementById("detailsTitle").value.trim() || DEFAULTS.detailsTitle,
+        detailsText: document.getElementById("detailsText").value,
+        musicUrl: document.getElementById("musicUrl").value.trim() || DEFAULT_MUSIC,
+        highlights: currentHighlights.slice(0, 3).map((hl, idx) => ({
+          title: (hl.title && hl.title.trim()) || DEFAULT_HIGHLIGHTS[idx].title,
+          cover: hl.cover || DEFAULT_COVER,
+          stories: []
+        })),
+        contacts: currentContacts.filter(c => (c.title && c.title.trim()) || (c.subtitle && c.subtitle.trim()) || (c.url && c.url.trim())),
+        updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+      };
+
+      try {
+        await db.collection("yayee_site_v1").doc("main").set(payload, { merge: true });
+
+        const stCol = db.collection("yayee_stories_v1");
+        for (let hIdx = 0; hIdx < 3; hIdx++) {
+          const list = storyRecords[hIdx] || [];
+          let ord = 0;
+          for (let i = 0; i < list.length; i++) {
+            const item = list[i];
+            if (item.deleted) {
+              if (item.id) await stCol.doc(item.id).delete();
+              continue;
+            }
+            if (item.isNew || !item.id) {
+              const ref = await stCol.add({
+                hlIndex: hIdx,
+                image: item.image,
+                order: ord++,
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+              });
+              item.id = ref.id;
+              item.isNew = false;
+              item.order = ord - 1;
+            } else {
+              await stCol.doc(item.id).set({
+                hlIndex: hIdx,
+                image: item.image,
+                order: ord++
+              }, { merge: true });
+              item.order = ord - 1;
+            }
+          }
+          storyRecords[hIdx] = list.filter(x => !x.deleted);
+        }
+
+        status.textContent = "บันทึกเรียบร้อยแล้ว";
+      } catch (err) {
+        console.error(err);
+        status.textContent = "บันทึกไม่สำเร็จ";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function toggleAdminAddReview() {
+      const box = document.getElementById("adminAddReviewBox");
+      box.style.display = box.style.display === "none" ? "block" : "none";
+    }
+
+    async function handleAdminRevProof(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      adminRevProofBase64 = await cropImage916Async(file, 450, 800, 0.72);
+      document.getElementById("adminRevProofImg").src = adminRevProofBase64;
+      document.getElementById("adminRevProofPreview").style.display = "block";
+      event.target.value = "";
+    }
+
+    async function createAdminReview() {
+      const name = document.getElementById("adminRevName").value.trim() || "yayee";
+      const stars = Math.min(5, Math.max(1, Number(document.getElementById("adminRevStars").value) || 5));
+      const comment = document.getElementById("adminRevComment").value.trim();
+      if (!comment && !adminRevProofBase64) return;
+      try {
+        await db.collection("yayee_reviews_v1").add({
+          name: name,
+          stars: stars,
+          comment: comment,
+          proofImage: adminRevProofBase64 || "",
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        document.getElementById("adminRevName").value = "";
+        document.getElementById("adminRevStars").value = "5";
+        document.getElementById("adminRevComment").value = "";
+        adminRevProofBase64 = "";
+        document.getElementById("adminRevProofImg").src = "";
+        document.getElementById("adminRevProofPreview").style.display = "none";
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function listenReviewsAdmin() {
+      db.collection("yayee_reviews_v1")
+        .orderBy("createdAt", "desc")
+        .onSnapshot(snap => {
+          const box = document.getElementById("reviewsAdminList");
+          if (snap.empty) {
+            box.innerHTML = "";
+            return;
+          }
+          let html = "";
+          snap.forEach(doc => {
+            const r = doc.data();
+            const proofHtml = r.proofImage
+              ? `<div class="admin-proof-916"><img src="${escapeHtml(r.proofImage)}" alt=""></div>`
+              : "";
+            html += `
+              <div class="list-row-card" style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+                <div>
+                  <div style="font-size:13.5px; font-weight:500;">${escapeHtml(r.name || "")}</div>
+                  <div style="font-size:12px; color:#f3c9d5; text-shadow:0 0 2px rgba(62,38,36,0.35);">${"★".repeat(r.stars || 5)}</div>
+                  <div style="font-size:12.5px; color:var(--text-muted);">${escapeHtml(r.comment || "")}</div>
+                  ${proofHtml}
+                </div>
+                <button type="button" class="btn-del" onclick="deleteReviewDoc('${doc.id}')">ลบ</button>
+              </div>
+            `;
+          });
+          box.innerHTML = html;
+        });
+    }
+
+    async function deleteReviewDoc(docId) {
+      try {
+        await db.collection("yayee_reviews_v1").doc(docId).delete();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  </script>
+</body>
+</html>
