@@ -281,9 +281,9 @@
       background: #fff;
     }
 
-    .admin-proof-916 {
-      width: 90px;
-      aspect-ratio: 9 / 16;
+    .admin-proof-sq {
+      width: 96px;
+      aspect-ratio: 1 / 1;
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -291,7 +291,7 @@
       background: #f7f0e6;
     }
 
-    .admin-proof-916 img {
+    .admin-proof-sq img {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -414,11 +414,11 @@
         <input type="number" id="adminRevStars" class="input-pill" min="1" max="5" value="5" placeholder="คะแนน 1-5">
         <textarea id="adminRevComment" class="input-pill" placeholder="ข้อความรีวิว"></textarea>
         <label class="file-select-box" style="margin-bottom:8px;">
-          เลือกรูปการซื้อขาย (9:16)
+          pick a photo ♡
           <input type="file" accept="image/*" onchange="handleAdminRevProof(event)">
         </label>
-        <div class="preview-box" id="adminRevProofPreview" style="max-height:140px; margin-bottom:8px;">
-          <img id="adminRevProofImg" style="aspect-ratio:9/16; object-fit:cover; max-width:80px; margin:0 auto;" alt="">
+        <div class="preview-box" id="adminRevProofPreview" style="max-height:110px; margin-bottom:8px;">
+          <img id="adminRevProofImg" style="aspect-ratio:1/1; object-fit:cover; max-width:96px; margin:0 auto;" alt="">
         </div>
         <button type="button" class="btn-submit" style="margin-top:0; padding:8px; font-size:14px;" onclick="createAdminReview()">บันทึกรีวิว</button>
       </div>
@@ -470,8 +470,8 @@
       bannerUrl: "https://files.catbox.moe/qfm6ke.gif",
       profileUrl: "https://file.garden/asG8Gt-rqWIpi3II/IMG_6377.jpeg",
       shopName: "yayee 𓈒ּ♡ׅ ཾ૮𓈒ᱹ 𓈒 ᱹ𓈒 ͂ა༷༚",
-      bioText: "𓈒 ཾׅ૮ ິ𓈒ᱹ  ̮ ̮ ᱹ𓈒ა ༷♡ּ",
-      highlightSectionTitle: "rvnami ♡",
+      bioText: "welcome to my credit ♡",
+      highlightSectionTitle: "𓈒 ཾׅ૮ ິ𓈒ᱹ  ̮ ̮ ᱹ𓈒ა ༷♡ּ",
       reviewHeaderTitle: "review yayee ♡",
       detailsTitle: "yayee 𓈒ּ♡ׅ ཾ૮𓈒ᱹ 𓈒 ᱹ𓈒 ͂ა༷༚",
       detailsText: DEFAULT_DETAILS_TEXT,
@@ -563,29 +563,22 @@
       });
     }
 
-    function cropImage916Async(file, width, height, quality) {
+    function cropImageSquareAsync(file, size, quality) {
       return new Promise((resolve) => {
         const reader = new FileReader();
         reader.onload = function(e) {
           const img = new Image();
           img.onload = function() {
             const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
+            canvas.width = size;
+            canvas.height = size;
             const ctx = canvas.getContext("2d");
-            const targetRatio = width / height;
             const srcW = img.naturalWidth || img.width;
             const srcH = img.naturalHeight || img.height;
-            const srcRatio = srcW / srcH;
-            let sx = 0, sy = 0, sw = srcW, sh = srcH;
-            if (srcRatio > targetRatio) {
-              sw = Math.round(srcH * targetRatio);
-              sx = Math.round((srcW - sw) / 2);
-            } else if (srcRatio < targetRatio) {
-              sh = Math.round(srcW / targetRatio);
-              sy = Math.round((srcH - sh) / 2);
-            }
-            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, width, height);
+            const side = Math.min(srcW, srcH);
+            const sx = Math.round((srcW - side) / 2);
+            const sy = Math.round((srcH - side) / 2);
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, size, size);
             resolve(canvas.toDataURL("image/jpeg", quality));
           };
           img.src = e.target.result;
@@ -875,7 +868,7 @@
     async function handleAdminRevProof(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      adminRevProofBase64 = await cropImage916Async(file, 450, 800, 0.72);
+      adminRevProofBase64 = await cropImageSquareAsync(file, 1080, 0.75);
       document.getElementById("adminRevProofImg").src = adminRevProofBase64;
       document.getElementById("adminRevProofPreview").style.display = "block";
       event.target.value = "";
@@ -918,7 +911,7 @@
           snap.forEach(doc => {
             const r = doc.data();
             const proofHtml = r.proofImage
-              ? `<div class="admin-proof-916"><img src="${escapeHtml(r.proofImage)}" alt=""></div>`
+              ? `<div class="admin-proof-sq"><img src="${escapeHtml(r.proofImage)}" alt=""></div>`
               : "";
             html += `
               <div class="list-row-card" style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
