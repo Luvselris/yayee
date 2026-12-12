@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title id="pageTitle">yayee 𓈒ּ♡ׅ ཾ૮𓈒ᱹ 𓈒 ᱹ𓈒 ͂ა༷༚</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Itim&family=Kanit:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --primary-pink: #f3c9d5;
+      --accent-brown: #3e2624;
+      --soft-cream: #f7f0e6;
+      --card-bg: #ffffff;
+      --border-pink: #f3c9d5;
+      --text-main: #3e2624;
+      --text-sub: #7a5c58;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Itim', 'Kanit', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #f7f0e6;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(rgba(243, 201, 213, 0.55) 1.2px, transparent 1.2px),
+        radial-gradient(rgba(62, 38, 36, 0.08) 1px, #f7f0e6 1px);
+      background-size: 38px 38px;
+      background-position: 0 0, 19px 19px;
+      position: relative;
+    }
+
+    .fx-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      overflow: hidden;
+    }
+
+    .fx-orb {
+      position: absolute;
+      top: -36px;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      animation: orbFloat linear forwards;
+      will-change: transform, opacity;
+    }
+
+    .fx-flake {
+      position: absolute;
+      top: -32px;
+      pointer-events: none;
+      opacity: 0;
+      animation: flakeDrift linear forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes orbFloat {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.82);
+        opacity: 0;
+      }
+      18% {
+        opacity: 0.78;
+      }
+      50% {
+        transform: translate3d(var(--drift-x, 20px), 50vh, 0) scale(1.08);
+        opacity: 0.72;
+      }
+      85% {
+        opacity: 0.52;
+      }
+      100% {
+        transform: translate3d(calc(var(--drift-x, 20px) * -0.7), 108vh, 0) scale(0.88);
+        opacity: 0;
+      }
+    }
+
+    @keyframes flakeDrift {
+      0% {
+        transform: translate3d(0, 0, 0) rotate(0deg) scale(0.85);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.9;
+      }
+      50% {
+        transform: translate3d(var(--drift-x, -18px), 52vh, 0) rotate(160deg) scale(1.05);
+        opacity: 0.85;
+      }
+      85% {
+        opacity: 0.6;
+      }
+      100% {
+        transform: translate3d(calc(var(--drift-x, -18px) * 0.6), 108vh, 0) rotate(320deg) scale(0.85);
+        opacity: 0;
+      }
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 420px;
+      padding: 20px 16px 40px 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      background: #ffffff;
+      border: 1.5px solid var(--border-pink);
+      border-radius: 30px;
+      padding: 4px 6px;
+      margin-bottom: 20px;
+      position: relative;
+      box-shadow: 0 4px 15px rgba(62, 38, 36, 0.08);
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex: 1;
+      justify-content: space-around;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      color: var(--text-sub);
+      padding: 8px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .nav-btn.active {
+      background: var(--primary-pink);
+      color: var(--accent-brown);
+      font-weight: 500;
+      box-shadow: 0 2px 8px rgba(243, 201, 213, 0.45);
+    }
+
+    .music-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--soft-cream);
+      border: 1.5px solid var(--border-pink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(62, 38, 36, 0.08);
+      transition: transform 0.2s;
+      font-size: 15px;
+      color: var(--accent-brown);
+    }
+
+    .music-btn.playing {
+      animation: bounce 1.2s infinite;
+      border-color: var(--accent-brown);
+      background: var(--primary-pink);
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .banner-container {
+      width: 100%;
+      height: 185px;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-pink);
+      background: #ffffff;
+      box-shadow: 0 4px 12px rgba(62, 38, 36, 0.08);
+      margin-bottom: 16px;
+    }
+
+    .banner-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .profile-avatar {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 3px solid var(--primary-pink);
+      box-shadow: 0 4px 12px rgba(62, 38, 36, 0.14);
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-name {
+      margin-top: 10px;
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--accent-brown);
+      text-align: center;
+    }
+
+    .dashed-box {
+      border: 1.5px dashed var(--accent-brown);
+      border-radius: 20px;
+      padding: 16px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.92);
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 24px;
+      color: var(--accent-brown);
+      white-space: pre-line;
+      box-shadow: 0 3px 10px rgba(243, 201, 213, 0.25);
+    }
+
+    .story-section-title {
+      font-size: 15px;
+      margin-bottom: 12px;
+      color: var(--accent-brown);
+    }
+
+    .story-list {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .story-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      font-size: 12px;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .story-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      padding: 2px;
+      border: 2px solid var(--primary-pink);
+      box-shadow: 0 0 0 1px rgba(62, 38, 36, 0.18);
+      overflow: hidden;
+      margin-bottom: 6px;
+      background: #ffffff;
+    }
+
+    .story-circle img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-box {
+      background: #ffffff;
+      border: 1.5px solid var(--border-pink);
+      border-radius: 24px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px rgba(62, 38, 36, 0.08);
+    }
+
+    .card-title {
+      color: var(--accent-brown);
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .input-pill {
+      width: 100%;
+      border: 1.5px solid var(--border-pink);
+      border-radius: 25px;
+      padding: 10px 16px;
+      font-size: 14px;
+      outline: none;
+      background: var(--soft-cream);
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .textarea-box {
+      width: 100%;
+      border: 1.5px solid var(--border-pink);
+      border-radius: 18px;
+      padding: 12px 16px;
+      font-size: 14px;
+      outline: none;
+      min-height: 85px;
+      resize: none;
+      background: var(--soft-cream);
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .proof-upload-label {
+      display: block;
+      width: 100%;
+      border: 1.5px dashed var(--accent-brown);
+      border-radius: 18px;
+      padding: 10px 14px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--accent-brown);
+      background: var(--soft-cream);
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    .proof-preview-wrap {
+      display: none;
+      width: 112px;
+      aspect-ratio: 9 / 16;
+      margin: 0 auto 12px auto;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-pink);
+      background: var(--soft-cream);
+      position: relative;
+    }
+
+    .proof-preview-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .proof-clear-btn {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent-brown);
+      color: #ffffff;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .rating-stars {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      font-size: 24px;
+      color: var(--primary-pink);
+      cursor: pointer;
+      margin-bottom: 14px;
+    }
+
+    .btn-main {
+      width: 100%;
+      background: var(--primary-pink);
+      color: var(--accent-brown);
+      border: 1.5px solid rgba(62, 38, 36, 0.22);
+      border-radius: 25px;
+      padding: 11px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(243, 201, 213, 0.45);
+    }
+
+    .contact-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border-pink);
+      border-radius: 20px;
+      margin-bottom: 12px;
+      background: #ffffff;
+      text-decoration: none;
+      color: inherit;
+      box-shadow: 0 3px 10px rgba(62, 38, 36, 0.06);
+    }
+
+    .contact-text strong {
+      font-size: 14px;
+      display: block;
+      color: var(--accent-brown);
+    }
+
+    .contact-text span {
+      font-size: 12px;
+      color: var(--text-sub);
+      word-break: break-all;
+    }
+
+    .detail-list {
+      list-style: none;
+      font-size: 14px;
+      line-height: 1.9;
+      color: var(--accent-brown);
+      white-space: pre-line;
+      text-align: center;
+      background: var(--soft-cream);
+      border: 1.5px dashed var(--border-pink);
+      border-radius: 18px;
+      padding: 16px 14px;
+    }
+
+    .review-item {
+      background: #ffffff;
+      border: 1.5px solid var(--border-pink);
+      border-radius: 18px;
+      padding: 12px 16px;
+      margin-bottom: 10px;
+      box-shadow: 0 3px 8px rgba(62, 38, 36, 0.05);
+    }
+
+    .review-item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 4px;
+      color: var(--accent-brown);
+    }
+
+    .review-item-comment {
+      font-size: 13px;
+      color: var(--text-sub);
+      white-space: pre-line;
+    }
+
+    .review-proof-916 {
+      width: 126px;
+      aspect-ratio: 9 / 16;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-pink);
+      margin-top: 10px;
+      background: var(--soft-cream);
+    }
+
+    .review-proof-916 img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .story-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(62, 38, 36, 0.92);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+    }
+
+    .story-modal.active {
+      display: flex;
+    }
+
+    .story-card {
+      width: 100%;
+      max-width: 410px;
+      height: 86vh;
+      max-height: 760px;
+      position: relative;
+      background: #281817;
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    .story-bars {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      gap: 4px;
+      z-index: 10;
+    }
+
+    .story-bar {
+      flex: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .story-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary-pink);
+      transition: width 0.1s linear;
+    }
+
+    .story-header {
+      position: absolute;
+      top: 26px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+      color: #ffffff;
+    }
+
+    .story-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .story-header-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid var(--primary-pink);
+      object-fit: cover;
+    }
+
+    .story-header-name {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .story-close-btn {
+      background: rgba(0, 0, 0, 0.45);
+      border: none;
+      color: #ffffff;
+      font-size: 15px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    .story-image-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .story-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .story-tap-left, .story-tap-right {
+      position: absolute;
+      top: 60px;
+      bottom: 0;
+      width: 45%;
+      z-index: 5;
+      cursor: pointer;
+    }
+    .story-tap-left { left: 0; }
+    .story-tap-right { right: 0; }
+  </style>
+</head>
+<body>
+
+  <div class="fx-layer" id="fxLayer"></div>
+
+  <audio id="bg-audio" loop autoplay playsinline preload="auto" src="https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%80%E0%B8%AB%E0%B8%87%E0%B8%B2...%E0%B9%80%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B9%83%E0%B8%88.mp3"></audio>
+
+  <div class="app-container">
+
+    <!-- Top Navigation -->
+    <div class="top-nav">
+      <div class="nav-tabs">
+        <button class="nav-btn active" onclick="switchTab('home', this)">Home</button>
+        <button class="nav-btn" onclick="switchTab('review', this)">Review</button>
+        <button class="nav-btn" onclick="switchTab('contact', this)">Contact</button>
+        <button class="nav-btn" onclick="switchTab('details', this)">Details</button>
+      </div>
+      <button class="music-btn" id="musicToggleBtn" onclick="toggleMusic(event)">♪</button>
+    </div>
+
+    <!-- HOME -->
+    <div id="tab-home" class="tab-content active">
+      <div class="banner-container">
+        <img id="bannerImg" src="https://files.catbox.moe/qfm6ke.gif" alt="Banner">
+      </div>
+
+      <div class="profile-wrap">
+        <div class="profile-avatar">
+          <img id="profileImg" src="https://file.garden/asG8Gt-rqWIpi3II/IMG_6377.jpeg" alt="Profile">
+        </div>
+        <div class="profile-name" id="shopNameText">yayee 𓈒ּ♡ׅ ཾ૮𓈒ᱹ 𓈒 ᱹ𓈒 ͂ა༷༚</div>
+      </div>
+
+      <div class="dashed-box" id="bioText">𓈒 ཾׅ૮ ິ𓈒ᱹ  ̮ ̮ ᱹ𓈒ა ༷♡ּ</div>
+
+      <div class="story-section-title" id="highlightSectionTitle">rvnami ♡</div>
+      <div class="story-list" id="highlightList"></div>
+    </div>
+
+    <!-- REVIEW -->
+    <div id="tab-review" class="tab-content">
+      <div class="card-box">
+        <div style="text-align: center; color: #3e2624; margin-bottom: 12px;" id="reviewHeaderTitle">review yayee ♡</div>
+        <input type="text" id="reviewAuthor" class="input-pill" placeholder="your name♡">
+
+        <div class="rating-stars" id="starContainer">
+          <span onclick="setRating(1)">★</span>
+          <span onclick="setRating(2)">★</span>
+          <span onclick="setRating(3)">★</span>
+          <span onclick="setRating(4)">★</span>
+          <span onclick="setRating(5)">★</span>
+        </div>
+
+        <textarea id="reviewComment" class="textarea-box" placeholder="comment dailoey nakaa♡"></textarea>
+
+        <label class="proof-upload-label">
+          เลือกรูปการซื้อขาย (9:16)
+          <input type="file" id="reviewProofInput" accept="image/*" style="display:none;" onchange="handleReviewProofSelect(event)">
+        </label>
+
+        <div class="proof-preview-wrap" id="reviewProofPreviewWrap">
+          <img id="reviewProofPreviewImg" alt="">
+          <button type="button" class="proof-clear-btn" onclick="clearReviewProof()">x</button>
+        </div>
+
+        <button class="btn-main" onclick="submitReview()">sent review♡</button>
+      </div>
+
+      <div style="font-size: 14px; margin-bottom: 10px; color: var(--text-sub);" id="allReviewsLabel">review yayee ♡</div>
+      <div id="reviewList"></div>
+    </div>
+
+    <!-- CONTACT -->
+    <div id="tab-contact" class="tab-content">
+      <div id="contactList"></div>
+    </div>
+
+    <!-- DETAILS -->
+    <div id="tab-details" class="tab-content">
+      <div class="card-box">
+        <div class="card-title" id="detailsCardTitle">yayee 𓈒ּ♡ׅ ཾ૮𓈒ᱹ 𓈒 ᱹ𓈒 ͂ა༷༚</div>
+        <div class="detail-list" id="detailsContent"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- STORY VIEWER MODAL -->
+  <div class="story-modal" id="storyModal">
+    <div class="story-card">
+      <div class="story-bars" id="storyBars"></div>
+      <div class="story-header">
+        <div class="story-header-left">
+          <img id="storyHeaderThumb" class="story-header-thumb" src="" alt="">
+          <span id="storyHeaderName" class="story-header-name">Highlight</span>
+        </div>
+        <button type="button" class="story-close-btn" onclick="closeStory()">x</button>
+      </div>
+      <div class="story-image-container">
+        <img id="storyImage" class="story-image" src="" alt="">
+        <div class="story-tap-left" onclick="prevStoryImage()"></div>
+        <div class="story-tap-right" onclick="nextStoryImage()"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DB_MAIN_DOC = dbRefInit();
+    function dbRefInit() {
+      const firebaseConfig = {
+        apiKey: "AIzaSyCkcPDpXEX4Hopb8d7qJu1UypTKXEC0rqw",
+        authDomain: "butterbear-d2afd.firebaseapp.com",
+        projectId: "butterbear-d2afd",
+        storageBucket: "butterbear-d2afd.firebasestorage.app",
+        messagingSenderId: "721696079994",
+        appId: "1:721696079994:web:e1cf38eb821aae3561bbc3",
+        measurementId: "G-GBTV8DVBR3"
+      };
+      if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      return firebase.firestore();
+    }
+
+    const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%80%E0%B8%AB%E0%B8%87%E0%B8%B2...%E0%B9%80%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B9%83%E0%B8%88.mp3";
+    const DEFAULT_COVER = "https://file.garden/asG8Gt-rqWIpi3II/IMG_6377.jpeg";
+
+    const DEFAULT_HIGHLIGHTS = [
+      { title: "review ♡", cover: DEFAULT_COVER, stories: [] },
+      { title: "review ♡ 2", cover: DEFAULT_COVER, stories: [] },
+      { title: "review ♡ 3", cover: DEFAULT_COVER, stories: [] }
+    ];
+
+    const DEFAULT_CONTACTS = [
+      { title: "line oa ♡", subtitle: "https://lin.ee/VsMFyCf", url: "https://lin.ee/VsMFyCf" },
+      { title: "example ♡", subtitle: "https://linkbio.co/yayeesr", url: "https://linkbio.co/yayeesr" }
+    ];
+
+    const DEFAULT_DETAILS_TEXT = [
+      "ฝากลูกค้าพลัสวันให้กับร้านเค้าเย้อ ๆ นะคะ 𓈒",
+      "ขอบคุณสำหรับรีวิวน่ารัก ๆ จากลูกค้าทุกคนเลยนะคะ ♡",
+      "",
+      "thank you for supporting my shop ༚५ ཾ𓈒ᱹ  ͚ ᱹ𓈒 ༷͂𐩄 ཾׅ♡"
+    ].join("\n");
+
+    const DEFAULTS = {
+      bannerUrl: "https://files.catbox.moe/qfm6ke.gif",
+      profileUrl: "https://file.garden/asG8Gt-rqWIpi3II/IMG_6377.jpeg",
+      shopName: "yayee 𓈒ּ♡ׅ ཾ૮𓈒ᱹ 𓈒 ᱹ𓈒 ͂ა༷༚",
+      bioText: "𓈒 ཾׅ૮ ິ𓈒ᱹ  ̮ ̮ ᱹ𓈒ა ༷♡ּ",
+      highlightSectionTitle: "rvnami ♡",
+      reviewHeaderTitle: "review yayee ♡",
+      detailsTitle: "yayee 𓈒ּ♡ׅ ཾ૮𓈒ᱹ 𓈒 ᱹ𓈒 ͂ა༷༚",
+      detailsText: DEFAULT_DETAILS_TEXT,
+      musicUrl: DEFAULT_MUSIC,
+      highlights: DEFAULT_HIGHLIGHTS,
+      contacts: DEFAULT_CONTACTS
+    };
+
+    let currentHighlights = DEFAULT_HIGHLIGHTS.map(h => ({ ...h, stories: [] }));
+    let splitStories = [[], [], []];
+    let manuallyPaused = false;
+    let reviewProofBase64 = "";
+
+    const audio = document.getElementById("bg-audio");
+    const musicBtn = document.getElementById("musicToggleBtn");
+
+    function syncMusicState() {
+      if (!audio.paused) musicBtn.classList.add("playing");
+      else musicBtn.classList.remove("playing");
+    }
+
+    audio.addEventListener("play", syncMusicState);
+    audio.addEventListener("pause", syncMusicState);
+
+    function playMusicNow() {
+      if (manuallyPaused) return;
+      if (!audio.getAttribute("src")) audio.setAttribute("src", DEFAULT_MUSIC);
+      audio.play().catch(() => {});
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      playMusicNow();
+    });
+
+    document.addEventListener("pointerdown", () => {
+      if (!manuallyPaused && audio.paused) {
+        playMusicNow();
+      }
+    }, { passive: true });
+
+    document.addEventListener("touchstart", () => {
+      if (!manuallyPaused && audio.paused) {
+        playMusicNow();
+      }
+    }, { passive: true });
+
+    function toggleMusic(e) {
+      if (e) e.stopPropagation();
+      if (!audio.getAttribute("src")) audio.setAttribute("src", DEFAULT_MUSIC);
+      if (audio.paused) {
+        manuallyPaused = false;
+        audio.play().catch(() => {});
+      } else {
+        manuallyPaused = true;
+        audio.pause();
+      }
+    }
+
+    function switchTab(tabName, btnEl) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById(`tab-${tabName}`).classList.add("active");
+      if (btnEl) btnEl.classList.add("active");
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function mergeHighlights() {
+      currentHighlights = currentHighlights.slice(0, 3).map((hl, idx) => {
+        const sub = splitStories[idx] || [];
+        const main = Array.isArray(hl.stories) ? hl.stories : [];
+        return {
+          title: hl.title || DEFAULT_HIGHLIGHTS[idx].title,
+          cover: hl.cover || DEFAULT_COVER,
+          stories: sub.length > 0 ? sub : main
+        };
+      });
+    }
+
+    function renderHighlights() {
+      mergeHighlights();
+      const box = document.getElementById("highlightList");
+      box.innerHTML = currentHighlights.slice(0, 3).map((hl, idx) => `
+        <div class="story-item" onclick="openStory(${idx})">
+          <div class="story-circle"><img src="${escapeHtml(hl.cover || DEFAULT_COVER)}" alt=""></div>
+          <span>${escapeHtml(hl.title)}</span>
+        </div>
+      `).join("");
+    }
+
+    let activeHlIdx = 0;
+    let activeStIdx = 0;
+    let storyTimer = null;
+    const STORY_MS = 4500;
+
+    function openStory(hlIdx) {
+      activeHlIdx = hlIdx;
+      activeStIdx = 0;
+      const hl = currentHighlights[hlIdx];
+      if (!hl || !Array.isArray(hl.stories) || hl.stories.length === 0) return;
+
+      document.getElementById("storyHeaderThumb").src = hl.cover || hl.stories[0];
+      document.getElementById("storyHeaderName").textContent = hl.title;
+      document.getElementById("storyBars").innerHTML = hl.stories.map((_, i) => `
+        <div class="story-bar"><div class="story-bar-fill" id="sBar_${i}"></div></div>
+      `).join("");
+
+      document.getElementById("storyModal").classList.add("active");
+      showStorySlide();
+    }
+
+    function showStorySlide() {
+      clearTimeout(storyTimer);
+      const hl = currentHighlights[activeHlIdx];
+      const total = hl.stories.length;
+      if (activeStIdx >= total) {
+        closeStory();
+        return;
+      }
+      document.getElementById("storyImage").src = hl.stories[activeStIdx];
+      for (let i = 0; i < total; i++) {
+        const fill = document.getElementById(`sBar_${i}`);
+        if (!fill) continue;
+        if (i < activeStIdx) {
+          fill.style.width = "100%";
+        } else if (i === activeStIdx) {
+          fill.style.width = "100%";
+          fill.style.transition = `width ${STORY_MS}ms linear`;
+        } else {
+          fill.style.width = "0%";
+          fill.style.transition = "none";
+        }
+      }
+      storyTimer = setTimeout(nextStoryImage, STORY_MS);
+    }
+
+    function nextStoryImage() {
+      const hl = currentHighlights[activeHlIdx];
+      if (activeStIdx < hl.stories.length - 1) {
+        activeStIdx++;
+        showStorySlide();
+      } else {
+        closeStory();
+      }
+    }
+
+    function prevStoryImage() {
+      if (activeStIdx > 0) {
+        activeStIdx--;
+        showStorySlide();
+      }
+    }
+
+    function closeStory() {
+      clearTimeout(storyTimer);
+      document.getElementById("storyModal").classList.remove("active");
+    }
+
+    function renderContacts(list) {
+      const box = document.getElementById("contactList");
+      if (!Array.isArray(list) || list.length === 0) {
+        box.innerHTML = "";
+        return;
+      }
+      box.innerHTML = list.map(item => {
+        const href = item.url && item.url.trim() ? item.url.trim() : "#";
+        return `
+          <a href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer" class="contact-item">
+            <div class="contact-text">
+              <strong>${escapeHtml(item.title || "")}</strong>
+              <span>${escapeHtml(item.subtitle || "")}</span>
+            </div>
+            <span style="color:#3e2624; font-size:15px;">➔</span>
+          </a>
+        `;
+      }).join("");
+    }
+
+    function applyConfig(d) {
+      const cfg = { ...DEFAULTS, ...(d || {}) };
+      document.getElementById("bannerImg").src = cfg.bannerUrl || DEFAULTS.bannerUrl;
+      document.getElementById("profileImg").src = cfg.profileUrl || DEFAULTS.profileUrl;
+      document.getElementById("shopNameText").textContent = cfg.shopName || DEFAULTS.shopName;
+      document.getElementById("pageTitle").textContent = cfg.shopName || DEFAULTS.shopName;
+      document.getElementById("bioText").textContent = cfg.bioText || DEFAULTS.bioText;
+      document.getElementById("highlightSectionTitle").textContent = cfg.highlightSectionTitle || DEFAULTS.highlightSectionTitle;
+      document.getElementById("reviewHeaderTitle").textContent = cfg.reviewHeaderTitle || DEFAULTS.reviewHeaderTitle;
+      document.getElementById("allReviewsLabel").textContent = cfg.reviewHeaderTitle || DEFAULTS.reviewHeaderTitle;
+      document.getElementById("detailsCardTitle").textContent = cfg.detailsTitle || DEFAULTS.detailsTitle;
+      document.getElementById("detailsContent").textContent = cfg.detailsText || "";
+
+      const nextMusic = cfg.musicUrl || DEFAULT_MUSIC;
+      if (nextMusic && audio.getAttribute("src") !== nextMusic) {
+        const wasPlaying = !manuallyPaused && !audio.paused;
+        audio.setAttribute("src", nextMusic);
+        audio.load();
+        if (wasPlaying) audio.play().catch(() => {});
+      }
+
+      if (Array.isArray(cfg.highlights) && cfg.highlights.length > 0) {
+        currentHighlights = DEFAULT_HIGHLIGHTS.map((def, idx) => {
+          const item = cfg.highlights[idx] || {};
+          return {
+            title: item.title || def.title,
+            cover: item.cover || DEFAULT_COVER,
+            stories: Array.isArray(item.stories) ? item.stories : []
+          };
+        });
+      }
+      renderHighlights();
+      renderContacts(cfg.contacts);
+    }
+
+    let currentRating = 5;
+    function setRating(stars) {
+      currentRating = stars;
+      const spans = document.getElementById("starContainer").getElementsByTagName("span");
+      for (let i = 0; i < 5; i++) {
+        spans[i].style.color = (i < stars) ? "#f3c9d5" : "#eadfd6";
+        spans[i].style.textShadow = (i < stars) ? "0 0 2px rgba(62, 38, 36, 0.35)" : "none";
+      }
+    }
+
+    function cropImage916Async(file, width, height, quality) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const img = new Image();
+          img.onload = function() {
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            const targetRatio = width / height;
+            const srcW = img.naturalWidth || img.width;
+            const srcH = img.naturalHeight || img.height;
+            const srcRatio = srcW / srcH;
+            let sx = 0, sy = 0, sw = srcW, sh = srcH;
+            if (srcRatio > targetRatio) {
+              sw = Math.round(srcH * targetRatio);
+              sx = Math.round((srcW - sw) / 2);
+            } else if (srcRatio < targetRatio) {
+              sh = Math.round(srcW / targetRatio);
+              sy = Math.round((srcH - sh) / 2);
+            }
+            ctx.drawImage(img, sx, sy, sw, sh, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleReviewProofSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      reviewProofBase64 = await cropImage916Async(file, 450, 800, 0.72);
+      document.getElementById("reviewProofPreviewImg").src = reviewProofBase64;
+      document.getElementById("reviewProofPreviewWrap").style.display = "block";
+      event.target.value = "";
+    }
+
+    function clearReviewProof() {
+      reviewProofBase64 = "";
+      document.getElementById("reviewProofPreviewImg").src = "";
+      document.getElementById("reviewProofPreviewWrap").style.display = "none";
+    }
+
+    function listenReviews() {
+      DB_MAIN_DOC.collection("yayee_reviews_v1")
+        .orderBy("createdAt", "desc")
+        .onSnapshot(snap => {
+          const box = document.getElementById("reviewList");
+          if (snap.empty) {
+            box.innerHTML = "";
+            return;
+          }
+          let html = "";
+          snap.forEach(doc => {
+            const r = doc.data();
+            const st = "★".repeat(r.stars || 5) + "☆".repeat(5 - (r.stars || 5));
+            const proofHtml = r.proofImage
+              ? `<div class="review-proof-916"><img src="${escapeHtml(r.proofImage)}" alt=""></div>`
+              : "";
+            html += `
+              <div class="review-item">
+                <div class="review-item-header">
+                  <span>${escapeHtml(r.name || "")}</span>
+                  <span style="color:#f3c9d5; text-shadow:0 0 2px rgba(62,38,36,0.35);">${st}</span>
+                </div>
+                <div class="review-item-comment">${escapeHtml(r.comment || "")}</div>
+                ${proofHtml}
+              </div>
+            `;
+          });
+          box.innerHTML = html;
+        });
+    }
+
+    async function submitReview() {
+      const authorEl = document.getElementById("reviewAuthor");
+      const commentEl = document.getElementById("reviewComment");
+      const name = authorEl.value.trim();
+      const comment = commentEl.value.trim();
+      if (!comment && !reviewProofBase64) return;
+
+      try {
+        await DB_MAIN_DOC.collection("yayee_reviews_v1").add({
+          name: name || "yayee",
+          stars: currentRating,
+          comment: comment,
+          proofImage: reviewProofBase64 || "",
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+        authorEl.value = "";
+        commentEl.value = "";
+        clearReviewProof();
+        setRating(5);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    const orbColors = [
+      "rgba(243, 201, 213, 0.85)",
+      "rgba(247, 240, 230, 0.95)",
+      "rgba(62, 38, 36, 0.16)"
+    ];
+    const flakeColors = [
+      "rgba(255, 255, 255, 0.96)",
+      "rgba(243, 201, 213, 0.92)",
+      "rgba(62, 38, 36, 0.25)"
+    ];
+    const fxLayer = document.getElementById("fxLayer");
+
+    function spawnOrb() {
+      const orb = document.createElement("div");
+      orb.className = "fx-orb";
+      const size = 12 + Math.random() * 18;
+      const col = orbColors[Math.floor(Math.random() * orbColors.length)];
+      orb.style.width = size + "px";
+      orb.style.height = size + "px";
+      orb.style.background = `radial-gradient(circle at 30% 30%, #ffffff, ${col})`;
+      orb.style.border = "1px solid rgba(243, 201, 213, 0.85)";
+      orb.style.left = (2 + Math.random() * 94) + "vw";
+      orb.style.setProperty("--drift-x", ((Math.random() > 0.5 ? 1 : -1) * (16 + Math.random() * 24)) + "px");
+      orb.style.animationDuration = (9 + Math.random() * 6) + "s";
+      fxLayer.appendChild(orb);
+      setTimeout(() => orb.remove(), 15500);
+    }
+
+    function spawnSnowFlake() {
+      const flake = document.createElement("div");
+      flake.className = "fx-flake";
+      const size = 10 + Math.random() * 10;
+      const col = flakeColors[Math.floor(Math.random() * flakeColors.length)];
+      flake.style.width = size + "px";
+      flake.style.height = size + "px";
+      flake.style.left = (2 + Math.random() * 94) + "vw";
+      flake.style.setProperty("--drift-x", ((Math.random() > 0.5 ? 1 : -1) * (15 + Math.random() * 20)) + "px");
+      flake.style.animationDuration = (9 + Math.random() * 6) + "s";
+      flake.innerHTML = `<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" stroke="${col}" stroke-width="2" stroke-linecap="round"/></svg>`;
+      fxLayer.appendChild(flake);
+      setTimeout(() => flake.remove(), 15500);
+    }
+
+    for (let i = 0; i < 6; i++) {
+      setTimeout(spawnOrb, i * 350);
+      setTimeout(spawnSnowFlake, i * 420);
+    }
+    setInterval(spawnOrb, 1100);
+    setInterval(spawnSnowFlake, 1150);
+
+    applyConfig(DEFAULTS);
+    setRating(5);
+    listenReviews();
+
+    DB_MAIN_DOC.collection("yayee_site_v1").doc("main").onSnapshot(doc => {
+      if (doc.exists) {
+        applyConfig(doc.data());
+      }
+    });
+
+    DB_MAIN_DOC.collection("yayee_stories_v1").onSnapshot(snap => {
+      const grouped = [[], [], []];
+      snap.forEach(d => {
+        const rec = d.data();
+        const hIdx = Number(rec.hlIndex);
+        if (hIdx >= 0 && hIdx < 3 && rec.image) {
+          grouped[hIdx].push({
+            image: rec.image,
+            order: Number(rec.order || 0)
+          });
+        }
+      });
+      for (let i = 0; i < 3; i++) {
+        grouped[i].sort((a, b) => a.order - b.order);
+        splitStories[i] = grouped[i].map(x => x.image);
+      }
+      renderHighlights();
+    });
+  </script>
+</body>
+</html>
