@@ -648,12 +648,12 @@
     <!-- HOME -->
     <div id="tab-home" class="tab-content active">
       <div class="banner-container">
-        <img id="bannerImg" src="https://files.catbox.moe/qfm6ke.gif" alt="Banner">
+        <img id="bannerImg" src="https://files.catbox.moe/12o877.gif" alt="Banner">
       </div>
 
       <div class="profile-wrap">
         <div class="profile-avatar">
-          <img id="profileImg" src="https://file.garden/asG8Gt-rqWIpi3II/IMG_6377.jpeg" alt="Profile">
+          <img id="profileImg" src="https://files.catbox.moe/9nqg7x.jpg" alt="Profile">
         </div>
         <div class="profile-name" id="shopNameText">yayee 𓈒ּ♡ׅ ཾ૮𓈒ᱹ 𓈒 ᱹ𓈒 ͂ა༷༚</div>
       </div>
@@ -748,12 +748,12 @@
     }
 
     const DEFAULT_MUSIC = "https://file.garden/asG8Gt-rqWIpi3II/%E0%B9%80%E0%B8%AB%E0%B8%87%E0%B8%B2...%E0%B9%80%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B9%83%E0%B8%88.mp3";
-    const DEFAULT_COVER = "https://file.garden/asG8Gt-rqWIpi3II/IMG_6377.jpeg";
+    const DEFAULT_COVER = "https://files.catbox.moe/hnj0vc.jpg";
 
     const DEFAULT_HIGHLIGHTS = [
-      { title: "review ♡", cover: DEFAULT_COVER, stories: [] },
-      { title: "review ♡ 2", cover: DEFAULT_COVER, stories: [] },
-      { title: "review ♡ 3", cover: DEFAULT_COVER, stories: [] }
+      { title: "แอพพรี 𓈒 ཾׅ૮ ິ𓈒ᱹ  ̮ ̮ ᱹ𓈒ა ༷♡ּ   1", cover: DEFAULT_COVER, stories: [] },
+      { title: "แลกเงิน 𓈒 ཾׅ૮ ິ𓈒ᱹ  ̮ ̮ ᱹ𓈒ა ༷♡ּ    2", cover: DEFAULT_COVER, stories: [] },
+      { title: " 𓈒 ཾׅ૮ ິ𓈒ᱹ  ̮ ̮ ᱹ𓈒ა ༷♡ּ    3", cover: DEFAULT_COVER, stories: [] }
     ];
 
     const DEFAULT_CONTACTS = [
@@ -765,12 +765,12 @@
       "ฝากลูกค้าพลัสวันให้กับร้านเค้าเย้อ ๆ นะคะ 𓈒",
       "ขอบคุณสำหรับรีวิวน่ารัก ๆ จากลูกค้าทุกคนเลยนะคะ ♡",
       "",
-      "thank you for supporting my shop ༚५ ཾ𓈒ᱹ  ͚ ᱹ𓈒 ༷͂𐩄 ཾׅ♡"
+      "thank you for supporting my shop ༚५ ཾ𓈒ᱹ  ͚ ᱹ𓈒 ༷͂𐩄 ཾׅ♡"
     ].join("\n");
 
     const DEFAULTS = {
-      bannerUrl: "https://files.catbox.moe/qfm6ke.gif",
-      profileUrl: "https://file.garden/asG8Gt-rqWIpi3II/IMG_6377.jpeg",
+      bannerUrl: "https://files.catbox.moe/12o877.gif",
+      profileUrl: "https://files.catbox.moe/9nqg7x.jpg",
       shopName: "yayee 𓈒ּ♡ׅ ཾ૮𓈒ᱹ 𓈒 ᱹ𓈒 ͂ა༷༚",
       bioText: "welcome to my credit ♡",
       highlightSectionTitle: "𓈒 ཾׅ૮ ິ𓈒ᱹ  ̮ ̮ ᱹ𓈒ა ༷♡ּ",
@@ -1030,7 +1030,7 @@
     async function handleReviewProofSelect(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      reviewProofBase64 = await cropImageSquareAsync(file, 1080, 0.75);
+      reviewProofBase64 = await cropImageSquareAsync(file, 800, 0.72);
       document.getElementById("reviewProofPreviewImg").src = reviewProofBase64;
       document.getElementById("reviewProofPreviewWrap").style.display = "block";
       event.target.value = "";
